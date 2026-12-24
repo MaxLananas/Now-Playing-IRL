@@ -114,6 +114,7 @@ public class ConfigScreen extends Screen {
                 button.setMessage(Text.literal("Album Art: " + (config.isShowAlbumArt() ? "§aVisible" : "§7Hidden")));
             }
         ).dimensions(centerX - buttonWidth / 2, y, buttonWidth, buttonHeight).build());
+        y += spacing;
         // v3 toggles (two per row)
         addToggle(centerX - buttonWidth/2, y, 98, "Progress Bar", config.isShowProgressBar(), v -> config.setShowProgressBar(v));
         addToggle(centerX + 2, y, 98, "Source", config.isShowSource(), v -> config.setShowSource(v));

@@ -1,5 +1,5 @@
 {
-  "comment": "One repo, two mapping generations: target_api=yarn (1.21.6-1.21.11, Java 21) and target_api=mojang (26.1+, Java 25, src26/). Add a row + a CI matrix row to support a new version.",
+  "comment": "One repo, two mapping generations: Yarn (1.21.6-1.21.11, Java 21, root project) and official Mojang mappings (26.1+, Java 25, mc26/ project, src26/). To support a new version: add a row here + a row in the ALL table of the prepare job in .github/workflows/build.yml.",
   "versions": [
     {
       "minecraft": "1.21.6",

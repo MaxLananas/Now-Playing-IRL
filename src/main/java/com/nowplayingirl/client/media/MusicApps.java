@@ -6,7 +6,8 @@ import java.util.*;
  *  Add an app with ONE line: id | display | windows exe names | linux MPRIS names | macOS app name | window-title hints */
 public final class MusicApps {
     public record App(String id, String display, List<String> windowsProcesses, List<String> linuxPlayers, String macApp, List<String> titleHints) {
-        public boolean isBrowser() { return id.matches("chrome|edge|firefox|brave|opera.*|vivaldi|arc|safari|chromium|thorium|zen|floorp|librewolf|waterfox|tor-browser|whale|sidekick|sigmaos|orion|duckduckgo|epiphany|konqueror|falkon|midori|min|wavebox|station|ferdium|rambox"); }
+        private static final java.util.regex.Pattern BROWSER_ID = java.util.regex.Pattern.compile("chrome|edge|firefox|brave|opera.*|vivaldi|arc|safari|chromium|thorium|zen|floorp|librewolf|waterfox|tor-browser|whale|sidekick|sigmaos|orion|duckduckgo|epiphany|konqueror|falkon|midori|min|wavebox|station|ferdium|rambox");
+        public boolean isBrowser() { return BROWSER_ID.matcher(id).matches(); }
     }
     private static List<String> split(String s){ return s.isBlank()?List.of():Arrays.stream(s.split(",")).map(String::trim).filter(x->!x.isEmpty()).toList(); }
     private static App a(String id,String d,String w,String l,String m,String h){ return new App(id,d,split(w),split(l),m,split(h)); }
@@ -205,10 +206,23 @@ public final class MusicApps {
         a("shuttle","Shuttle","","","",""),
         a("othello","Othello","","","","")
     );
-    private static final Map<String,App> BY_WIN = new HashMap<>(), BY_LINUX = new HashMap<>();
-    static { for (App a: APPS){ for(String p:a.windowsProcesses()) BY_WIN.put(p.toLowerCase(Locale.ROOT),a); for(String p:a.linuxPlayers()) BY_LINUX.put(p.toLowerCase(Locale.ROOT),a);} }
-    public static App byWindowsProcess(String exe){ if(exe==null) return null; String k=exe.toLowerCase(Locale.ROOT).replace(".exe",""); return BY_WIN.get(k); }
-    public static App byLinuxPlayer(String name){ if(name==null) return null; String n=name.toLowerCase(Locale.ROOT); for(var e:BY_LINUX.entrySet()) if(n.contains(e.getKey())) return e.getValue(); return null; }
-    public static App byId(String id){ for(App a:APPS) if(a.id().equals(id)) return a; return null; }
+    private static final Map<String,App> BY_WIN = new HashMap<>(), BY_ID = new HashMap<>();
+    private static final List<Map.Entry<String,App>> LINUX_PLAYERS_LONGEST_FIRST;
+    static {
+        for (App a: APPS){
+            BY_ID.put(a.id(),a);
+            for(String p:a.windowsProcesses()) BY_WIN.put(p.toLowerCase(Locale.ROOT),a);
+        }
+        Map<String,App> byLinux=new HashMap<>();
+        for (App a: APPS) for(String p:a.linuxPlayers()) byLinux.put(p.toLowerCase(Locale.ROOT),a);
+        List<Map.Entry<String,App>> sorted=new ArrayList<>(byLinux.entrySet());
+        // Longest key first, so matching is deterministic (the old HashMap scan was not):
+        // "tidal-hifi" must beat "tidal", full D-Bus names must beat short substrings.
+        sorted.sort((x,y)->{ int c=Integer.compare(y.getKey().length(),x.getKey().length()); return c!=0?c:x.getKey().compareTo(y.getKey()); });
+        LINUX_PLAYERS_LONGEST_FIRST=List.copyOf(sorted);
+    }
+    public static App byWindowsProcess(String exe){ if(exe==null) return null; String k=exe.toLowerCase(Locale.ROOT); if(k.endsWith(".exe")) k=k.substring(0,k.length()-4); return BY_WIN.get(k); }
+    public static App byLinuxPlayer(String name){ if(name==null) return null; String n=name.toLowerCase(Locale.ROOT); for(var e:LINUX_PLAYERS_LONGEST_FIRST) if(n.contains(e.getKey())) return e.getValue(); return null; }
+    public static App byId(String id){ return id==null?null:BY_ID.get(id); }
     private MusicApps(){}
 }

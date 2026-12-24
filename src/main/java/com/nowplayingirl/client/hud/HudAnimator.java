@@ -29,41 +29,46 @@ public class HudAnimator {
     
     public void update(float deltaTime, boolean hasMedia, float configRotationSpeed) {
         this.rotationSpeed = configRotationSpeed;
-        
+        // deltaTime is in 60fps-frame units. It was previously ignored, making
+        // every animation run twice as fast at 120fps. Clamp it so tab-outs /
+        // hitches don't teleport animations.
+        float dt = (deltaTime > 0f && Float.isFinite(deltaTime)) ? Math.min(deltaTime, 3f) : 1f;
+
         // Update target visibility
         targetVisibility = hasMedia ? 1f : 0.7f; // Légèrement visible même sans média
-        
+
         // Smooth visibility transition
+        float fade = FADE_SPEED * dt;
         if (visibility < targetVisibility) {
-            visibility = Math.min(visibility + FADE_SPEED, targetVisibility);
+            visibility = Math.min(visibility + fade, targetVisibility);
         } else if (visibility > targetVisibility) {
-            visibility = Math.max(visibility - FADE_SPEED, targetVisibility);
+            visibility = Math.max(visibility - fade, targetVisibility);
         }
-        
-        // Slide animation
+
+        // Slide animation (exponential decay, frame-rate independent)
         if (slideOffset > targetSlideOffset) {
-            slideOffset = Math.max(slideOffset - (slideOffset * SLIDE_SPEED), targetSlideOffset);
+            slideOffset = Math.max(slideOffset * (float) Math.pow(1f - SLIDE_SPEED, dt), targetSlideOffset);
             if (slideOffset < 0.5f) slideOffset = 0f;
         }
-        
+
         // Album rotation (continuous)
         if (hasMedia) {
-            albumRotation += rotationSpeed * 0.5f;
+            albumRotation += rotationSpeed * 0.5f * dt;
             if (albumRotation >= 360f) albumRotation -= 360f;
         }
-        
+
         // Sleeping note animation
         if (!hasMedia) {
-            sleepingNotePhase += 0.05f;
+            sleepingNotePhase += 0.05f * dt;
             sleepingNoteY = (float) Math.sin(sleepingNotePhase) * 3f;
         }
-        
+
         // Pulse animation
-        pulsePhase += 0.1f;
-        
+        pulsePhase += 0.1f * dt;
+
         // Bounce animation
         if (isBouncing) {
-            bouncePhase += 0.15f;
+            bouncePhase += 0.15f * dt;
             if (bouncePhase >= Math.PI) {
                 bouncePhase = 0f;
                 isBouncing = false;

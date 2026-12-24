@@ -2,10 +2,11 @@ package com.nowplayingirl.client.media;
 import net.minecraft.resources.Identifier;
 import java.util.Objects;
 public class MediaInfo {
-    private String title, artist, album, source, appId, artUrl;
-    private Identifier albumArtTexture;
-    private boolean playing = true;
-    private long positionMs = -1, durationMs = -1;
+    // volatile: written on the polling/art threads, read on the render thread
+    private volatile String title, artist, album, source, appId, artUrl;
+    private volatile Identifier albumArtTexture;
+    private volatile boolean playing = true;
+    private volatile long positionMs = -1, durationMs = -1;
     private final long timestamp = System.currentTimeMillis();
     public MediaInfo(){}
     public MediaInfo(String title,String artist,String source){this.title=title;this.artist=artist;this.source=source;}
