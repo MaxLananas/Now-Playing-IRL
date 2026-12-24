@@ -125,8 +125,8 @@ jobs:
           PROPS = {
               "org.mpris.MediaPlayer2": {
                   "CanQuit": lambda: True,
-                  "Identity": lambda: dbus.String("FakePlayer"),
-                  "DesktopEntry": lambda: dbus.String("fakeplayer"),
+                  "Identity": lambda: dbus.String("Spotify"),
+                  "DesktopEntry": lambda: dbus.String("spotify"),
                   "CanRaise": lambda: True,
                   "HasTrackList": lambda: False,
                   "SupportedUriSchemes": lambda: dbus.Array([], signature="s"),
@@ -153,7 +153,7 @@ jobs:
 
           DBusGMainLoop(set_as_default=True)
           bus = dbus.SessionBus()
-          BusName = dbus.service.BusName("org.mpris.MediaPlayer2.fakeplayer", bus)
+          BusName = dbus.service.BusName("org.mpris.MediaPlayer2.spotify", bus)
           player = Player(BusName, "/org/mpris/MediaPlayer2")
           last = [False]
 
