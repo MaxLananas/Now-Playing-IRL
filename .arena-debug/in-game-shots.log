@@ -1,13 +1,18 @@
 == markers ==
-client.exit: 126
+client.exit: 1
 == fake mpris log ==
 Traceback (most recent call last):
-  File "/tmp/fake_mpris.py", line 3, in <module>
-    from dbus.mainloop.glib import MainLoop
-ImportError: cannot import name 'MainLoop' from 'dbus.mainloop.glib' (/usr/lib/python3/dist-packages/dbus/mainloop/glib.py)
-Could not execute command: Command not recognized: list
+  File "/tmp/fake_mpris.py", line 33, in <module>
+    class Player(dbus.service.Object):
+  File "/tmp/fake_mpris.py", line 65, in Player
+    @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="osx", out_signature="")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/dbus/decorators.py", line 197, in decorator
+    raise ValueError('input signature is longer than the number of arguments taken')
+ValueError: input signature is longer than the number of arguments taken
+No players found
 
 == client log (tail 500) ==
-/usr/bin/xvfb-run: 184: ./gradlew: Permission denied
+no main manifest attribute, in /home/runner/work/Now-Playing-IRL/Now-Playing-IRL/gradle/wrapper/gradle-wrapper.jar
 
 == png search ==
