@@ -1,0 +1,222 @@
+name: In-game screenshots
+
+# Manual only: launches the real Minecraft client headless (Xvfb + Mesa software
+# rendering) on the runner, drives it with a Fabric client gametest that takes
+# screenshots, and commits the images back to this branch (or a debug log on failure).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Install headless dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus dbus-x11 python3-dbus python3-gi playerctl imagemagick libegl1 libgl1-mesa-dri mesa-vulkan-drivers
+
+      - name: Write fake MPRIS player
+        run: |
+          cat > /tmp/fake_mpris.py <<'PYEOF'
+          import os, time
+          import dbus, dbus.service
+          from dbus.mainloop.glib import DBusGMainLoop
+          from gi.repository import GLib
+
+          FLAG = "/tmp/ppm_pause"
+          START = time.time()
+          PAUSED_AT = [None]
+
+          def paused():
+              return os.path.exists(FLAG)
+
+          def position_us():
+              if paused():
+                  if PAUSED_AT[0] is None:
+                      PAUSED_AT[0] = time.time()
+                  end = PAUSED_AT[0]
+              else:
+                  PAUSED_AT[0] = None
+                  end = time.time()
+              return dbus.Int64(max(0, int((end - START) * 1_000_000)))
+
+          def metadata():
+              return dbus.Dictionary({
+                  "mpris:trackid": dbus.ObjectPath("/org/mpris/MediaPlayer2/Track/1"),
+                  "xesam:title": dbus.String("Crawling"),
+                  "xesam:artist": dbus.Array([dbus.String("Linkin Park")], signature="s"),
+                  "xesam:album": dbus.String("Hybrid Theory"),
+                  "xesam:url": dbus.String("file:///tmp/crawling.mp3"),
+                  "mpris:length": dbus.Int64(214_000_000),
+              }, signature="sv")
+
+          class Player(dbus.service.Object):
+              @dbus.service.signal("org.freedesktop.DBus.Properties", signature="sa{sv}as")
+              def PropertiesChanged(self, iface, changed, invalidated):
+                  pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2", in_signature="", out_signature="")
+              def Raise(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2", in_signature="", out_signature="")
+              def Quit(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="", out_signature="")
+              def Play(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="", out_signature="")
+              def Pause(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="", out_signature="")
+              def Stop(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="", out_signature="")
+              def PlayPause(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="", out_signature="")
+              def Next(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="", out_signature="")
+              def Previous(self): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="x", out_signature="")
+              def Seek(self, offset): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="ox", out_signature="")
+              def SetPosition(self, track, pos): pass
+
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="s", out_signature="")
+              def OpenUri(self, uri): pass
+
+              @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="ss", out_signature="v")
+              def Get(self, iface, prop):
+                  return dbus.Variant(PROPS[iface][prop]())
+
+              @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="s", out_signature="a{sv}")
+              def GetAll(self, iface):
+                  ifaces = list(PROPS.keys()) if iface == "" else [iface]
+                  out = {}
+                  for i in ifaces:
+                      for k, v in PROPS.get(i, {}).items():
+                          out[k] = v()
+                  return dbus.Dictionary(out, signature="sv")
+
+              @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="ssv", out_signature="")
+              def Set(self, iface, prop, value):
+                  pass
+
+          PROPS = {
+              "org.mpris.MediaPlayer2": {
+                  "CanQuit": lambda: True,
+                  "Identity": lambda: dbus.String("Spotify"),
+                  "DesktopEntry": lambda: dbus.String("spotify"),
+                  "CanRaise": lambda: True,
+                  "HasTrackList": lambda: False,
+                  "SupportedUriSchemes": lambda: dbus.Array([], signature="s"),
+                  "SupportedMimeTypes": lambda: dbus.Array([], signature="s"),
+              },
+              "org.mpris.MediaPlayer2.Player": {
+                  "PlaybackStatus": lambda: dbus.String("Paused" if paused() else "Playing"),
+                  "LoopStatus": lambda: dbus.String("None"),
+                  "Rate": lambda: dbus.Double(1.0),
+                  "Shuffle": lambda: False,
+                  "Metadata": metadata,
+                  "Volume": lambda: dbus.Double(0.8),
+                  "Position": position_us,
+                  "MinimumRate": lambda: dbus.Double(1.0),
+                  "MaximumRate": lambda: dbus.Double(1.0),
+                  "CanGoNext": lambda: False,
+                  "CanGoPrevious": lambda: False,
+                  "CanPlay": lambda: True,
+                  "CanPause": lambda: True,
+                  "CanSeek": lambda: False,
+                  "CanControl": lambda: True,
+              },
+          }
+
+          DBusGMainLoop(set_as_default=True)
+          bus = dbus.SessionBus()
+          BusName = dbus.service.BusName("org.mpris.MediaPlayer2.spotify", bus)
+          player = Player(BusName, "/org/mpris/MediaPlayer2")
+          last = [False]
+
+          def check_flag():
+              p = paused()
+              if p != last[0]:
+                  last[0] = p
+                  player.PropertiesChanged(
+                      "org.mpris.MediaPlayer2.Player",
+                      {"PlaybackStatus": dbus.String("Paused" if p else "Playing"), "Position": position_us()},
+                      [])
+              return True
+
+          GLib.timeout_add(250, check_flag)
+          GLib.MainLoop().run()
+          PYEOF
+          python3 -c "import ast; ast.parse(open('/tmp/fake_mpris.py').read()); print('fake_mpris.py syntax OK')"
+
+      - name: Run client gametest headless (real Minecraft, Xvfb)
+        timeout-minutes: 40
+        run: |
+          rm -f /tmp/ppm_pause /tmp/client.log /tmp/fake-mpris.log
+          dbus-run-session -- bash -c '
+            python3 /tmp/fake_mpris.py > /tmp/fake-mpris.log 2>&1 &
+            sleep 3
+            playerctl --list-all >> /tmp/fake-mpris.log 2>&1 || true
+            playerctl -a metadata --format "{{playerName}}|{{status}}|{{xesam:artist}}|{{xesam:title}}|{{xesam:album}}|{{mpris:artUrl}}|{{position}}|{{mpris:length}}" >> /tmp/fake-mpris.log 2>&1 || true
+            gradle --stop >> /tmp/client.log 2>&1 || true
+            SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" gradle --no-daemon runClientGameTest -Pshots --console=plain > /tmp/client.log 2>&1 || SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" gradle --no-daemon runClientGameTest -Pshots --console=plain >> /tmp/client.log 2>&1
+            echo $? > /tmp/client.exit
+          ' || true
+          echo "client gametest finished"
+
+      - name: Publish screenshots (or debug log) to branch
+        if: always()
+        run: |
+          set +e
+          mkdir -p assets/readme/in-game .arena-debug
+          {
+            echo "== markers =="
+            echo "client.exit: $(cat /tmp/client.exit 2>/dev/null || echo none)"
+            echo "== fake mpris log =="
+            cat /tmp/fake-mpris.log 2>/dev/null
+            echo
+            echo "== client log (tail 500) =="
+            tail -n 500 /tmp/client.log 2>/dev/null
+            echo
+            echo "== png search =="
+            find . -path "*screenshots*" -name "*.png" 2>/dev/null | head -30
+          } > .arena-debug/in-game-shots.log
+          found=0
+          while IFS= read -r f; do
+            base=$(basename "$f" .png)
+            convert "$f" -quality 88 "assets/readme/in-game/${base}.jpg" && found=1
+          done < <(find . -path "*clientGameTest/screenshots/*.png" -o -path "./run/screenshots/*.png" 2>/dev/null | sort)
+          git config user.name "MaxLananas"
+          git config user.email "113060593+MaxLananas@users.noreply.github.com"
+          if [ "$found" = "1" ]; then
+            git add -f assets/readme/in-game .arena-debug/in-game-shots.log
+            msg="Add real in-game screenshots captured headless in CI"
+          else
+            git add -f .arena-debug/in-game-shots.log
+            msg="CI debug log for in-game shots capture"
+          fi
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "$msg" || { echo "COMMIT FAILED"; git status --short; }
+            git push origin "HEAD:${{ github.ref_name }}" || echo "PUSH FAILED"
+          fi

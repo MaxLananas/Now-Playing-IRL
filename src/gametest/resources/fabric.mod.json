@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "nowplayingirl-gametest",
+  "version": "1.0.0",
+  "name": "Now Playing IRL Gametest",
+  "description": "Headless client gametest that captures README screenshots. Not shipped in the mod jar.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.nowplayingirl.gametest.ShotsTest"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16",
+    "fabric-api": "*",
+    "minecraft": ">=1.21.6"
+  }
+}

@@ -30,3 +30,17 @@ processResources {
 tasks.withType(JavaCompile).configureEach { it.options.release = 21; it.options.encoding = 'UTF-8' }
 java { withSourcesJar(); sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
 jar { from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } } }
+
+// Headless screenshot capture (manual CI only, see .github/workflows/in-game-shots.yml).
+// Inactive unless -Pshots is passed, so regular builds and the version matrix are untouched.
+if (project.hasProperty('shots')) {
+    fabricApi {
+        configureTests {
+            createSourceSet = true
+            modId = "nowplayingirl-gametest"
+            enableGameTests = false
+            enableClientGameTests = true
+            eula = true
+        }
+    }
+}
