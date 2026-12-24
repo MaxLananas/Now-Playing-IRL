@@ -24,6 +24,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
 
       - name: Install headless dependencies
         run: |
@@ -97,7 +99,7 @@ jobs:
               @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="x", out_signature="")
               def Seek(self, offset): pass
 
-              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="osx", out_signature="")
+              @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="ox", out_signature="")
               def SetPosition(self, track, pos): pass
 
               @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="s", out_signature="")
@@ -198,7 +200,7 @@ jobs:
             python3 /tmp/fake_mpris.py > /tmp/fake-mpris.log 2>&1 &
             sleep 3
             playerctl --list-all >> /tmp/fake-mpris.log 2>&1 || true
-            SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" bash ./gradlew runClientGameTest -Pshots --console=plain > /tmp/client.log 2>&1
+            SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest -Pshots --console=plain > /tmp/client.log 2>&1
             echo $? > /tmp/client.exit
           ' || true
           echo "client gametest finished"
