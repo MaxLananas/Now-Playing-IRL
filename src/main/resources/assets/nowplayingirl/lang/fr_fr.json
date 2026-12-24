@@ -14,6 +14,8 @@
     "nowplayingirl.silence": "Silence...",
     "nowplayingirl.sleeping": "♪ zzZ",
     "key.nowplayingirl.category": "Now Playing IRL",
+    "key.category.nowplayingirl.category": "Now Playing IRL",
+    "key.category.key.nowplayingirl.category": "Now Playing IRL",
     "key.nowplayingirl.toggle": "Afficher/Masquer",
     "key.nowplayingirl.config": "Ouvrir les paramètres",
     "key.nowplayingirl.cycle_theme": "Changer de thème",

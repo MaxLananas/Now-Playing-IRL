@@ -2,11 +2,11 @@
 
 Affiche la musique que tu écoutes **pour de vrai** (Spotify, TIDAL, AIMP, VLC, YouTube…) directement dans Minecraft, avec pochette, artiste, titre et barre de progression.
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.6_--_26.3-brightgreen) ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue) ![Apps](https://img.shields.io/badge/Apps_support%C3%A9es-193-purple) ![Version](https://img.shields.io/badge/Mod-3.1.0-orange)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.6_--_26.3-brightgreen) ![Fabric](https://img.shields.io/badge/Loader-Fabric-blue) ![Apps](https://img.shields.io/badge/Apps_support%C3%A9es-193-purple) ![Version](https://img.shields.io/badge/Mod-3.1.2-orange)
 
 ## 📦 Installation
 1. Installe **Fabric Loader** + **Fabric API** pour ta version de Minecraft.
-2. Télécharge le `.jar` correspondant à ta version depuis les [Releases](https://github.com/MaxLananas/Now-Playing-IRL/releases) (`now-playing-irl-3.1.0-mc<VERSION>.jar`).
+2. Télécharge le `.jar` correspondant à ta version depuis les [Releases](https://github.com/MaxLananas/Now-Playing-IRL/releases) (`now-playing-irl-<VERSION_DU_MOD>-mc<VERSION>.jar`, ex. `now-playing-irl-3.1.2-mc1.21.11.jar`). Attention, un correctif ciblé (comme la 3.1.2) ne publie que les versions Minecraft concernées : les autres restent sur la release précédente.
 3. Place-le dans ton dossier `mods/`. (ModMenu est optionnel, pour l'écran de config.)
 
 ## 🎧 Applications supportées (193 !)
@@ -26,7 +26,7 @@ Liste complète et extensible en **une ligne par app** : `src/main/java/com/nowp
 12 thèmes, positions (coins + haut/bas centre), taille, opacité, vitesse de rotation de la pochette, barre de progression, mode compact, texte défilant, masquer quand rien ne joue, intervalle de polling, et `disabledApps` (liste d'ids d'apps à ignorer) dans `config/nowplayingirl.json`.
 
 ## 🔧 Versions de Minecraft supportées
-**1.21.6 → 1.21.11** (Yarn, Java 21) **et 26.1, 26.1.1, 26.1.2, 26.2, 26.3** (mappings Mojang officiels, Java 25, couche dédiée `src26/`) — voir `versions.json`. Chaque version est compilée et publiée automatiquement par GitHub Actions. Pour ajouter une version : une ligne dans `versions.json` + une ligne dans la matrice de `.github/workflows/build.yml`. Sur 26.x, lance le jeu avec **Java 25** et **Fabric Loader 0.20.1+**.
+**1.21.6 → 1.21.11** (Yarn, Java 21) **et 26.1, 26.1.1, 26.1.2, 26.2, 26.3** (mappings Mojang officiels, Java 25, couche dédiée `src26/`) — voir `versions.json`. Chaque version est compilée par GitHub Actions à chaque push/PR ; la release elle-même se lance manuellement (*Actions → Build & Release → Run workflow*), avec le champ `release_mc_versions` vide pour toutes les versions, ou une liste séparée par des virgules (ex. `1.21.9,1.21.10,1.21.11`) pour ne publier qu'un correctif ciblé. Pour ajouter une version : une ligne dans `versions.json` + une ligne dans la table `ALL` du job `prepare` de `.github/workflows/build.yml`. Sur 26.x, lance le jeu avec **Java 25** et **Fabric Loader 0.20.1+**.
 
 ## 🚀 Performance
 - Windows : une seule énumération des fenêtres pour toutes les apps, correspondance par nom de processus (corrige AIMP, issue #5).
