@@ -35,7 +35,7 @@ jobs:
           cat > /tmp/fake_mpris.py <<'PYEOF'
           import os, time
           import dbus, dbus.service
-          from dbus.mainloop.glib import MainLoop
+          from dbus.mainloop.glib import DBusGMainLoop
           from gi.repository import GLib
 
           FLAG = "/tmp/ppm_pause"
@@ -169,7 +169,7 @@ jobs:
               @dbus.service.property("org.mpris.MediaPlayer2.Player", "CanControl")
               def CanControl(self): return True
 
-          MainLoop(set_as_default=True)
+          DBusGMainLoop(set_as_default=True)
           bus = dbus.SessionBus()
           BusName = dbus.service.BusName("org.mpris.MediaPlayer2.fakeplayer", bus)
           player = Player(BusName, "/org/mpris/MediaPlayer2")
@@ -197,8 +197,8 @@ jobs:
           dbus-run-session -- bash -c '
             python3 /tmp/fake_mpris.py > /tmp/fake-mpris.log 2>&1 &
             sleep 3
-            playerctl -a list >> /tmp/fake-mpris.log 2>&1 || true
-            SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -Pshots --console=plain > /tmp/client.log 2>&1
+            playerctl --list-all >> /tmp/fake-mpris.log 2>&1 || true
+            SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" bash ./gradlew runClientGameTest -Pshots --console=plain > /tmp/client.log 2>&1
             echo $? > /tmp/client.exit
           ' || true
           echo "client gametest finished"
