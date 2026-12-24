@@ -10,7 +10,7 @@ import java.nio.file.Path;
 /**
  * Drives a real client in CI to capture README screenshots:
  * playing widget -> paused widget (via the fake MPRIS player flag file) -> config screen.
- * Run with: ./gradlew runClientGameTest -Pshots
+ * Run with: gradle runClientGameTest -Pshots
  */
 @SuppressWarnings("UnstableApiUsage")
 public class ShotsTest implements FabricClientGameTest {
@@ -19,7 +19,7 @@ public class ShotsTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         try {
             try (var singleplayer = context.worldBuilder().create()) {
-                singleplayer.getConnection().waitForChunksRender();
+                context.waitFor(client -> client.player != null && client.world != null, 1200);
                 // Let the mod's polling (1s) pick up the fake MPRIS player + fade the widget in.
                 context.waitTicks(160);
                 context.takeScreenshot("01-playing");
@@ -30,10 +30,7 @@ public class ShotsTest implements FabricClientGameTest {
                 context.waitTicks(180);
                 context.takeScreenshot("02-paused");
 
-                context.<Void>computeOnClient(client -> {
-                    client.setScreen(new ConfigScreen(client.currentScreen));
-                    return null;
-                });
+                context.setScreen(() -> new ConfigScreen(null));
                 context.waitTicks(80);
                 context.takeScreenshot("03-config");
             }
