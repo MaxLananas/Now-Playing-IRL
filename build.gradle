@@ -43,12 +43,4 @@ if (project.hasProperty('shots')) {
             eula = true
         }
     }
-    loom {
-        runs {
-            clientGameTest {
-                systemProperties.put("fabric.client.gametest.disableNetworkSynchronizer", "true")
-                systemProperties.put("fabric.noGui", "true")
-            }
-        }
-    }
 }

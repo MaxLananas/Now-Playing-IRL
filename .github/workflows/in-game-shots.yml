@@ -105,71 +105,51 @@ jobs:
               @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="s", out_signature="")
               def OpenUri(self, uri): pass
 
-              @dbus.service.property("org.mpris.MediaPlayer2", "CanQuit")
-              def CanQuit(self): return True
+              @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="ss", out_signature="v")
+              def Get(self, iface, prop):
+                  return dbus.Variant(PROPS[iface][prop]())
 
-              @dbus.service.property("org.mpris.MediaPlayer2", "Identity")
-              def Identity(self): return dbus.String("FakePlayer")
+              @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="s", out_signature="a{sv}")
+              def GetAll(self, iface):
+                  ifaces = list(PROPS.keys()) if iface == "" else [iface]
+                  out = {}
+                  for i in ifaces:
+                      for k, v in PROPS.get(i, {}).items():
+                          out[k] = dbus.Variant(v())
+                  return dbus.Dictionary(out, signature="sv")
 
-              @dbus.service.property("org.mpris.MediaPlayer2", "DesktopEntry")
-              def DesktopEntry(self): return dbus.String("fakeplayer")
+              @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="ssv", out_signature="")
+              def Set(self, iface, prop, value):
+                  pass
 
-              @dbus.service.property("org.mpris.MediaPlayer2", "CanRaise")
-              def CanRaise(self): return True
-
-              @dbus.service.property("org.mpris.MediaPlayer2", "HasTrackList")
-              def HasTrackList(self): return False
-
-              @dbus.service.property("org.mpris.MediaPlayer2", "SupportedUriSchemes")
-              def SupportedUriSchemes(self): return dbus.Array([], signature="s")
-
-              @dbus.service.property("org.mpris.MediaPlayer2", "SupportedMimeTypes")
-              def SupportedMimeTypes(self): return dbus.Array([], signature="s")
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "PlaybackStatus")
-              def PlaybackStatus(self): return dbus.String("Paused" if paused() else "Playing")
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "LoopStatus")
-              def LoopStatus(self): return dbus.String("None")
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "Rate")
-              def Rate(self): return dbus.Double(1.0)
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "Shuffle")
-              def Shuffle(self): return False
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "Metadata")
-              def Metadata(self): return metadata()
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "Volume")
-              def Volume(self): return dbus.Double(0.8)
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "Position")
-              def Position(self): return position_us()
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "MinimumRate")
-              def MinimumRate(self): return dbus.Double(1.0)
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "MaximumRate")
-              def MaximumRate(self): return dbus.Double(1.0)
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "CanGoNext")
-              def CanGoNext(self): return False
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "CanGoPrevious")
-              def CanGoPrevious(self): return False
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "CanPlay")
-              def CanPlay(self): return True
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "CanPause")
-              def CanPause(self): return True
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "CanSeek")
-              def CanSeek(self): return False
-
-              @dbus.service.property("org.mpris.MediaPlayer2.Player", "CanControl")
-              def CanControl(self): return True
+          PROPS = {
+              "org.mpris.MediaPlayer2": {
+                  "CanQuit": lambda: True,
+                  "Identity": lambda: dbus.String("FakePlayer"),
+                  "DesktopEntry": lambda: dbus.String("fakeplayer"),
+                  "CanRaise": lambda: True,
+                  "HasTrackList": lambda: False,
+                  "SupportedUriSchemes": lambda: dbus.Array([], signature="s"),
+                  "SupportedMimeTypes": lambda: dbus.Array([], signature="s"),
+              },
+              "org.mpris.MediaPlayer2.Player": {
+                  "PlaybackStatus": lambda: dbus.String("Paused" if paused() else "Playing"),
+                  "LoopStatus": lambda: dbus.String("None"),
+                  "Rate": lambda: dbus.Double(1.0),
+                  "Shuffle": lambda: False,
+                  "Metadata": metadata,
+                  "Volume": lambda: dbus.Double(0.8),
+                  "Position": position_us,
+                  "MinimumRate": lambda: dbus.Double(1.0),
+                  "MaximumRate": lambda: dbus.Double(1.0),
+                  "CanGoNext": lambda: False,
+                  "CanGoPrevious": lambda: False,
+                  "CanPlay": lambda: True,
+                  "CanPause": lambda: True,
+                  "CanSeek": lambda: False,
+                  "CanControl": lambda: True,
+              },
+          }
 
           DBusGMainLoop(set_as_default=True)
           bus = dbus.SessionBus()
