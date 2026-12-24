@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.concurrent.Executors;
@@ -132,10 +131,29 @@ public class NowPlayingClient implements ClientModInitializer {
                 MediaInfo newMedia = mediaDetector.detect();
                 if (newMedia != null && !newMedia.equals(currentMedia)) {
                     idlePolls[0] = 0;
-                    if (newMedia.hasValidInfo()) albumArtFetcher.fetchAsync(newMedia, newMedia::setAlbumArtTexture);
+                    if (newMedia.hasValidInfo()) {
+                        // Capture the track, not just this snapshot object: the adopt-branch
+                        // below swaps currentMedia for fresh equal snapshots each poll, so
+                        // also apply the artwork to whichever snapshot is current when the
+                        // download finishes (otherwise it would land on a stale object).
+                        MediaInfo track = newMedia;
+                        albumArtFetcher.fetchAsync(track, tex -> {
+                            track.setAlbumArtTexture(tex);
+                            MediaInfo current = currentMedia;
+                            if (current != null && current != track && current.equals(track)) current.setAlbumArtTexture(tex);
+                        });
+                    }
                     currentMedia = newMedia; hud.onMediaChanged(newMedia);
                 } else if (newMedia == null && currentMedia != null) { currentMedia = null; hud.onMediaChanged(null); }
-                else if (newMedia != null) idlePolls[0] = 0;
+                else if (newMedia != null) {
+                    // Same track: equals() ignores position/progress/artUrl. Adopt the fresh
+                    // snapshot (otherwise the Linux progress bar freezes on the first poll),
+                    // keep the already-fetched artwork, and notify the HUD (which itself
+                    // ignores unchanged tracks, so no bounce/animation retrigger).
+                    idlePolls[0] = 0;
+                    if (currentMedia != null) newMedia.setAlbumArtTexture(currentMedia.getAlbumArtTexture());
+                    currentMedia = newMedia; hud.onMediaChanged(newMedia);
+                }
                 // Adaptive: poll fast right after a change, back off up to 5x when silent (CPU/process spawns divided)
                 long base = config.getPollingIntervalMs();
                 long delay = newMedia == null ? Math.min(base * (1L + Math.min(idlePolls[0]++, 4)), 5000L) : base;

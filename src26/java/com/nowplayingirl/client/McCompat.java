@@ -41,8 +41,23 @@ public final class McCompat {
     }
     private static Object keyObject(String key) throws Exception {
         Class<?> ic = Class.forName("com.mojang.blaze3d.platform.InputConstants");
-        Method m = ic.getMethod("getKey", String.class);
-        return m.invoke(null, "key.keyboard."+key);
+        String name = "key.keyboard."+key;
+        try{
+            return ic.getMethod("getKey", String.class).invoke(null, name);
+        }catch(NoSuchMethodException e){
+            // Signature fallback (name-free): static String -> Key factory, in case a
+            // 26.x rename drops getKey. Mojang names are official at runtime, so the
+            // primary lookup above is safe; this only runs when it genuinely moved.
+            for(Method m : ic.getDeclaredMethods()){
+                if(java.lang.reflect.Modifier.isStatic(m.getModifiers()) && m.getParameterCount()==1
+                        && m.getParameterTypes()[0]==String.class && m.getReturnType()!=void.class
+                        && m.getReturnType()!=String.class){
+                    m.setAccessible(true);
+                    try{ return m.invoke(null, name); }catch(Exception ignored){}
+                }
+            }
+            throw e;
+        }
     }
     private static int keyCode(String key){
         try{ Object k=keyObject(key); Method v=k.getClass().getMethod("getValue"); return (int) v.invoke(k); }catch(Exception ignored){}

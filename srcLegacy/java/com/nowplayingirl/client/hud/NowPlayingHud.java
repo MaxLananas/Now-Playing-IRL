@@ -2,7 +2,7 @@ package com.nowplayingirl.client.hud;
 import com.nowplayingirl.client.NowPlayingClient; import com.nowplayingirl.client.config.ModConfig; import com.nowplayingirl.client.media.MediaInfo;
 import net.minecraft.client.MinecraftClient; import net.minecraft.client.font.TextRenderer; import net.minecraft.client.gl.RenderPipelines; import net.minecraft.client.gui.DrawContext; import net.minecraft.util.Identifier; import org.joml.Matrix3x2f;
 public class NowPlayingHud {
-    private final NowPlayingClient client; private final HudAnimator animator; private MediaInfo currentMedia; private long lastUpdateTime=System.currentTimeMillis();
+    private final NowPlayingClient client; private final HudAnimator animator; private volatile MediaInfo currentMedia; private long lastUpdateTime=System.currentTimeMillis();
     static final int WIDGET_WIDTH=210, WIDGET_HEIGHT=62, ALBUM_ART_SIZE=50, PADDING=8;
     public NowPlayingHud(NowPlayingClient c){client=c;animator=new HudAnimator();}
     public void onMediaChanged(MediaInfo m){ if(m!=null&&!m.equals(currentMedia))animator.triggerAppear(); currentMedia=m; }
