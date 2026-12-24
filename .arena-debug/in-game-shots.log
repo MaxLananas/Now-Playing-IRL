@@ -4,15 +4,52 @@ client.exit: 1
 Traceback (most recent call last):
   File "/tmp/fake_mpris.py", line 33, in <module>
     class Player(dbus.service.Object):
-  File "/tmp/fake_mpris.py", line 65, in Player
-    @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="osx", out_signature="")
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3/dist-packages/dbus/decorators.py", line 197, in decorator
-    raise ValueError('input signature is longer than the number of arguments taken')
-ValueError: input signature is longer than the number of arguments taken
+  File "/tmp/fake_mpris.py", line 71, in Player
+    @dbus.service.property("org.mpris.MediaPlayer2", "CanQuit")
+     ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'dbus.service' has no attribute 'property'
 No players found
 
 == client log (tail 500) ==
-no main manifest attribute, in /home/runner/work/Now-Playing-IRL/Now-Playing-IRL/gradle/wrapper/gradle-wrapper.jar
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.14.10
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798130406862.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Now-Playing-IRL/Now-Playing-IRL/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/home/runner/work/Now-Playing-IRL/Now-Playing-IRL/build.gradle' line: 49
+
+* What went wrong:
+A problem occurred evaluating root project 'now-playing-irl'.
+> Could not get unknown property 'systemProperties' for object of type net.fabricmc.loom.configuration.ide.RunConfigSettings.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 9s
 
 == png search ==
