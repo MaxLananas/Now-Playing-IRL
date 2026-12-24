@@ -21,7 +21,7 @@ public class ShotsTest implements FabricClientGameTest {
             try (var singleplayer = context.worldBuilder().create()) {
                 context.waitFor(client -> client.player != null && client.world != null, 1200);
                 // Let the mod's polling (1s) pick up the fake MPRIS player + fade the widget in.
-                context.waitTicks(160);
+                context.waitTicks(220);
                 context.takeScreenshot("01-playing");
 
                 // Ask the fake player to pause (it watches this flag file), then wait for the poll.
