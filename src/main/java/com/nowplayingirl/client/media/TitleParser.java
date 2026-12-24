@@ -30,11 +30,18 @@ public final class TitleParser {
         String t = raw.trim();
         if (t.isEmpty()) return null;
         String low = t.toLowerCase(Locale.ROOT);
-        for (int i = 0; i < NOISE.size(); i++) {
-            String n = NOISE_LOWER.get(i);
-            if (low.endsWith(n) || low.endsWith(" - " + n)) {
-                t = t.substring(0, t.length() - NOISE.get(i).length()).replaceAll("[\\s\\-\\u2013\\u2014|]+$", "").trim();
-                low = t.toLowerCase(Locale.ROOT);
+        // Repeat until stable: stripping one suffix can expose another earlier in
+        // the list ("Song - YouTube - Spotify" needs two passes).
+        boolean stripped = true;
+        for (int pass = 0; pass < 3 && stripped; pass++) {
+            stripped = false;
+            for (int i = 0; i < NOISE.size(); i++) {
+                String n = NOISE_LOWER.get(i);
+                if (low.endsWith(n) || low.endsWith(" - " + n)) {
+                    t = t.substring(0, t.length() - NOISE.get(i).length()).replaceAll("[\\s\\-\\u2013\\u2014|]+$", "").trim();
+                    low = t.toLowerCase(Locale.ROOT);
+                    stripped = true;
+                }
             }
         }
         // foobar2000 style: [album] Artist - Title / AIMP & most players: Artist - Title

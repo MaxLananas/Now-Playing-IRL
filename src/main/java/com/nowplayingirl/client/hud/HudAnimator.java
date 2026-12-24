@@ -51,8 +51,17 @@ public class HudAnimator {
             if (slideOffset < 0.5f) slideOffset = 0f;
         }
 
-        // Album rotation (continuous)
-        if (hasMedia) {
+        // Album rotation (continuous). When rotation is turned OFF (speed 0),
+        // glide back to upright instead of freezing mid-spin (reported bug:
+        // cover left upside-down after disabling rotation).
+        if (rotationSpeed <= 0f) {
+            // Shortest angular distance to upright, in [-180, 180)
+            float wrapped = albumRotation - 360f * Math.round(albumRotation / 360f);
+            if (Math.abs(wrapped) < 0.5f) albumRotation = 0f;
+            else albumRotation -= wrapped * (1f - (float) Math.pow(0.85, dt));
+            if (albumRotation >= 360f) albumRotation -= 360f;
+            if (albumRotation < 0f) albumRotation += 360f;
+        } else if (hasMedia) {
             albumRotation += rotationSpeed * 0.5f * dt;
             if (albumRotation >= 360f) albumRotation -= 360f;
         }

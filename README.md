@@ -6,114 +6,130 @@
 
 <p align="center">
   <strong>Your real-life music, displayed in Minecraft.</strong><br>
-  La musique que tu écoutes pour de vrai — Spotify, Apple Music, TIDAL, VLC, YouTube… —
-  dans un widget avec pochette d'album, artiste, titre et progression.
+  Spotify, Apple Music, TIDAL, VLC, YouTube and 188 more — shown in a HUD widget with album art, artist, track and progress.
 </p>
 
 <p align="center">
-  <a href="https://github.com/MaxLananas/Now-Playing-IRL/releases"><img src="https://img.shields.io/github/v/release/MaxLananas/Now-Playing-IRL?style=flat-square" alt="Dernière release"></a>
-  <img src="https://img.shields.io/badge/Minecraft-1.21.6_--_26.3-brightgreen?style=flat-square" alt="Minecraft 1.21.6 → 26.3">
+  <a href="https://github.com/MaxLananas/Now-Playing-IRL/releases"><img src="https://img.shields.io/github/v/release/MaxLananas/Now-Playing-IRL?style=flat-square" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Minecraft-1.21.6--26.3-brightgreen?style=flat-square" alt="Minecraft 1.21.6 to 26.3">
   <img src="https://img.shields.io/badge/Loader-Fabric-blue?style=flat-square" alt="Fabric Loader">
-  <img src="https://img.shields.io/badge/Java-21_%2F_25-orange?style=flat-square" alt="Java 21 / 25">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/MaxLananas/Now-Playing-IRL?style=flat-square" alt="Licence MIT"></a>
+  <img src="https://img.shields.io/badge/Java-21_%2F_25-orange?style=flat-square" alt="Java 21 or 25">
+  <img src="https://img.shields.io/github/downloads/MaxLananas/Now-Playing-IRL/total?style=flat-square" alt="Total downloads">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/MaxLananas/Now-Playing-IRL?style=flat-square" alt="MIT license"></a>
 </p>
 
-## Fonctionnalités
+<p align="center">
+  <img src="assets/readme/preview-playing.jpg" alt="Now Playing IRL widget while playing, in three themes" width="920">
+</p>
 
-- **Détection réelle, par système** : processus et fenêtres sous Windows, MPRIS sous Linux, AppleScript sous macOS — une seule requête par poll, avec délais stricts (le jeu ne peut jamais être bloqué par un lecteur).
-- **Pochette d'album** : fournie par le lecteur quand il le permet (MPRIS), sinon recherchée via les API iTunes/Deezer. Cache borné, textures libérées proprement.
-- **Progression, album et état pause** quand le lecteur les expose (Linux MPRIS, macOS).
-- **Widget personnalisable** : 12 thèmes, 6 positions, taille, opacité, vitesse de rotation de la pochette, mode compact, texte défilant, masquage quand rien ne joue.
-- **Polling adaptatif** : rapide juste après un changement de titre, ralenti (jusqu'à 5 s) quand rien ne joue. Sur macOS, aucun processus n'est lancé si aucun lecteur ne tourne.
+<p align="center"><em>Widget previews, rendered from the mod's own HUD layout and themes over illustrative voxel artwork.</em></p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="assets/readme/preview-paused.jpg" alt="Widget showing the paused indicator" width="460"><br><sub>Paused: the indicator is drawn as two bars (the ❚❚ glyph is missing from Minecraft's font).</sub></td>
+    <td align="center"><img src="assets/readme/preview-rotation.gif" alt="Animated preview of the rotating album cover" width="460"><br><sub>Rotating cover. Turn rotation off and it glides back upright instead of freezing mid-spin.</sub></td>
+  </tr>
+</table>
+
+## Features
+
+- **Real playback detection, per operating system** — process and window titles on Windows, MPRIS (`playerctl`) on Linux, AppleScript on macOS. Every query has a strict timeout, so a slow player can never freeze your game; off-season polling backs off to once every 5 seconds, and on macOS nothing is launched at all when no player is running.
+- **Album art** — supplied by the player when possible (MPRIS artwork), otherwise looked up via the iTunes and Deezer APIs. Images are capped (256 px, 8 MB), cached with proper GPU-texture cleanup, and fall back to a vinyl record graphic when no cover is found.
+- **Track info when the player exposes it** — album name, progress bar, position and a clear paused indicator (Linux/MPRIS and macOS). When nothing is playing, the widget shows a quiet "Silence..." state, or hides entirely if you prefer.
+- **Customizable widget** — 12 themes, 6 screen positions, size, opacity, cover rotation speed, compact mode, scrolling text, and per-app disabling. Settings live in `config/nowplayingirl.json`.
+- **Lightweight by design** — bounded caches, no per-frame allocations in the hot path, frame-rate-independent animations.
 
 ## Installation
 
-| Minecraft | Java requis | Fabric Loader |
+1. Install **Fabric Loader** and **Fabric API** for your Minecraft version.
+2. From the [Releases page](https://github.com/MaxLananas/Now-Playing-IRL/releases), download the jar built for your exact Minecraft version — the file name ends with `-mc<VERSION>.jar` (for example `now-playing-irl-3.1.4-mc1.21.11.jar`). Targeted hotfix releases sometimes only publish the affected versions; everything else stays on the previous release.
+3. Put the jar in your `mods/` folder. Mod Menu is optional and simply adds a shortcut to the config screen.
+
+| Minecraft | Java | Fabric Loader (min.) |
 |---|---|---|
-| 1.21.6 → 1.21.11 | 21 | ≥ 0.18.4 |
-| 26.1 → 26.3 | 25 | ≥ 0.20.1 |
+| 1.21.6 – 1.21.11 | 21 | 0.18.4 |
+| 26.1 – 26.3 | 25 | 0.20.1 |
 
-1. Installe **Fabric Loader** et **Fabric API** pour ta version de Minecraft.
-2. Télécharge le jar qui correspond exactement à ta version depuis les [Releases](https://github.com/MaxLananas/Now-Playing-IRL/releases) — le nom se termine par `-mc<VERSION>.jar` (ex. `now-playing-irl-3.1.3-mc1.21.11.jar`). Attention : un correctif ciblé ne publie parfois que les versions concernées ; les autres restent sur la release précédente.
-3. Place-le dans ton dossier `mods/`. Mod Menu est optionnel (accès à l'écran de config depuis le menu des mods).
+## Usage
 
-## Touches
-
-| Touche | Action |
+| Key | Action |
 |---|---|
-| `N` | Afficher / masquer le widget |
-| `M` | Ouvrir la configuration |
-| `,` | Changer de thème |
+| `N` | Show / hide the widget |
+| `M` | Open the configuration screen |
+| `,` | Cycle widget theme |
 
-## Applications supportées
-
-193 applications, lecteurs et services web reconnus. Sous Windows, la correspondance se fait par nom de processus (y compris les lecteurs dont le titre de fenêtre ne contient pas leur nom, comme AIMP) ; dans les navigateurs, le service est déduit du titre (YouTube, YouTube Music, Spotify Web, Twitch…).
-
-**Les plus courantes :** Spotify, TIDAL, Deezer, Apple Music, Amazon Music, YouTube Music, SoundCloud, Qobuz, AIMP, foobar2000, VLC, Winamp, MusicBee, Windows Media Player, PotPlayer, mpv, Kodi, Plex, Jellyfin, Clementine, Strawberry, Rhythmbox…
-
-<details>
-<summary>Toutes les applications reconnues (193)</summary>
-
-Spotify · TIDAL · Deezer · Apple Music · Amazon Music · YouTube Music · YouTube · SoundCloud · Qobuz · Napster · Pandora · Bandcamp · Audius · Mixcloud · SoundCloud Web · Spotify Web · Deezer Web · Twitch · Vimeo · Dailymotion · Audiomack · hearthis.at · SoundPlate · iHeartRadio · TuneIn · Anghami · Wynk Music · JioSaavn · Gaana · Hungama Music · NetEase Cloud Music · QQ Music · KuGou · Kuwo · VK Music · Yandex Music · Zvuk · Boomplay · Last.fm · VLC · AIMP · foobar2000 · Winamp · MusicBee · MediaMonkey · Windows Media Player · Groove Music · iTunes · PotPlayer · KMPlayer · GOM Player · MPC-HC · MPC-BE · SMPlayer · mpv · MPlayer · Kodi · Plex · Plexamp · Jellyfin · Emby · Clementine · Strawberry · Amarok · Rhythmbox · Lollypop · Elisa · Audacious · Qmmp · DeaDBeeF · Tauon Music Box · Museeks · nuclear · Aonsoku · Feishin · Navidrome Web · Subsonic Web · Airsonic Web · Sonic Kube · YouTube Music Desktop · TIDAL Hi-Fi · Deezer Desktop · Spotify-Qt · Psst · ncspot · spotify-tui · cmus · MPD (Music Player Daemon) · Cantata · Yarock · Sayonara · Strawberry Music Player · GNOME Music · Amberol · Gapless · Shortwave · Goodvibes · Radio Tray NG · Streamtuner2 · Gradio · CoreTube · Plasma Music · Vibe · Harmonoid · kew · musikcube · Termusic · mpv (CLI) · Celluloid · Clapper · Totem / Videos · Parabolic · Showtime · Dragon Player · JuK · Banshee · Exaile · Guayadeque · Quod Libet · Tomahawk · Nightingale · aTunes · JetAudio · RealPlayer · QuickTime · DivX Player · BS.Player · ALLPlayer · Zoom Player · PowerDVD · WinDVD · Soda Player · Ace Player · WebTorrent · Stremio · Popcorn Time · Butter Project · Google Chrome · Microsoft Edge · Firefox · Brave · Opera · Opera GX · Vivaldi · Arc · Safari · Chromium · Thorium · Zen Browser · Floorp · LibreWolf · Waterfox · Tor Browser · Naver Whale · Sidekick · SigmaOS · Orion · DuckDuckGo Browser · GNOME Web · Konqueror · Falkon · Midori · Min Browser · Wavebox · Station · Ferdium · Rambox · Hiri · Wave Music · Soundnode · BeardedSpice · Vox · Swinsian · Fidelio · Plexamp (macOS) · IINA · Infuse · OPlayer · nPlayer · foobar2000 (macOS) · Colibri · Audirvana · Roon · HQPlayer · JRiver Media Center · USB Audio Player · Poweramp · foobar2000 Mobile · Musicolet · BlackPlayer · Shuttle · Othello
-
-</details>
-
-La liste est extensible en **une ligne par application** dans [`src/main/java/com/nowplayingirl/client/media/MusicApps.java`](src/main/java/com/nowplayingirl/client/media/MusicApps.java) : `id | nom affiché | processus Windows | joueurs MPRIS (Linux) | app macOS | indices de titre de fenêtre`.
-
-## Configuration
-
-Ouvre l'écran de config avec `M` (ou via Mod Menu) : activation du widget, position, thème, taille, opacité, rotation de la pochette, barre de progression, mode compact, masquage quand rien ne joue, texte défilant et intervalle de détection.
-
-Les réglages sont stockés dans `config/nowplayingirl.json`. Pour ignorer certaines applications, ajoute leurs ids (voir la liste dans `MusicApps.java`) :
+The config screen (`M`, or Mod Menu) covers everything: enable/disable, position, theme, size, opacity, rotation speed, progress bar, compact mode, hide-when-silent, scrolling text and detection interval. To ignore specific players, add their ids to `disabledApps` in `config/nowplayingirl.json`:
 
 ```json
 { "disabledApps": ["spotify", "chrome"] }
 ```
 
-## Dépannage
+## Supported apps
 
-**Rien ne s'affiche.**
-Vérifie que le widget est activé (`N`), que le jar correspond bien à ta version de Minecraft, et que Fabric API est installé. En cas de crash au démarrage, le fichier `logs/latest.log` de ton dossier `.minecraft` contient le détail — cherche les lignes `Now Playing IRL`.
+193 apps, players and web services are recognized. On Windows, matching uses the process name (including players whose window title doesn't contain their name, like AIMP); in browsers, the service is inferred from the page title (YouTube Music, Spotify Web, Twitch…).
 
-**macOS : aucun titre détecté (Music, Spotify…).**
-macOS exige une autorisation *Automation* pour lire ce qui joue. Elle est accordée à l'application qui **lance** Minecraft, pas au mod lui-même :
+**The most common:** Spotify, TIDAL, Deezer, Apple Music, Amazon Music, YouTube Music, SoundCloud, Qobuz, AIMP, foobar2000, VLC, Winamp, MusicBee, Windows Media Player, PotPlayer, mpv, Kodi, Plex, Jellyfin, Clementine, Strawberry, Rhythmbox…
 
-1. Lance le jeu une fois avec un lecteur en cours de lecture : macOS peut afficher une demande « *&lt;ton lanceur&gt;* souhaite contrôler *Music* » — clique sur **OK**.
-2. Sans demande, ou si le widget reste vide : ouvre **Réglages Système → Confidentialité et sécurité → Automation**, cherche l'application qui lance ton jeu (Prism Launcher, le lanceur officiel, Terminal…) et active le lecteur concerné (Music, Spotify…) dans son détail.
-3. Si tu changes de lanceur, l'autorisation est à refaire pour le nouveau.
+<details>
+<summary>All recognized applications (193)</summary>
 
-Le mod écrit un avertissement explicite dans `logs/latest.log` quand macOS refuse l'accès (erreur `-1743`). Astuce : lancer le jeu depuis Terminal attribue l'autorisation à Terminal.
+Spotify · TIDAL · Deezer · Apple Music · Amazon Music · YouTube Music · YouTube · SoundCloud · Qobuz · Napster · Pandora · Bandcamp · Audius · Mixcloud · SoundCloud Web · Spotify Web · Deezer Web · Twitch · Vimeo · Dailymotion · Audiomack · hearthis.at · SoundPlate · iHeartRadio · TuneIn · Anghami · Wynk Music · JioSaavn · Gaana · Hungama Music · NetEase Cloud Music · QQ Music · KuGou · Kuwo · VK Music · Yandex Music · Zvuk · Boomplay · Last.fm · VLC · AIMP · foobar2000 · Winamp · MusicBee · MediaMonkey · Windows Media Player · Groove Music · iTunes · PotPlayer · KMPlayer · GOM Player · MPC-HC · MPC-BE · SMPlayer · mpv · MPlayer · Kodi · Plex · Plexamp · Jellyfin · Emby · Clementine · Strawberry · Amarok · Rhythmbox · Lollypop · Elisa · Audacious · Qmmp · DeaDBeeF · Tauon Music Box · Museeks · nuclear · Aonsoku · Feishin · Navidrome Web · Subsonic Web · Airsonic Web · Sonic Kube · YouTube Music Desktop · TIDAL Hi-Fi · Deezer Desktop · Spotify-Qt · Psst · ncspot · spotify-tui · cmus · MPD (Music Player Daemon) · Cantata · Yarock · Sayonara · Strawberry Music Player · GNOME Music · Amberol · Gapless · Shortwave · Goodvibes · Radio Tray NG · Streamtuner2 · Gradio · CoreTube · Plasma Music · Vibe · Harmonoid · kew · musikcube · Termusic · mpv (CLI) · Celluloid · Clapper · Totem / Videos · Parabolic · Showtime · Dragon Player · JuK · Banshee · Exaile · Guayadeque · Quod Libet · Tomahawk · Nightingale · aTunes · JetAudio · RealPlayer · QuickTime · DivX Player · BS.Player · ALLPlayer · Zoom Player · PowerDVD · WinDVD · Soda Player · Ace Player · WebTorrent · Stremio · Popcorn Time · Butter Project · Google Chrome · Microsoft Edge · Firefox · Brave · Opera · Opera GX · Vivaldi · Arc · Safari · Chromium · Thorium · Zen Browser · Floorp · LibreWolf · Waterfox · Tor Browser · Naver Whale · Sidekick · SigmaOS · Orion · DuckDuckGo Browser · GNOME Web · Konqueror · Falkon · Midori · Min Browser · Wavebox · Station · Ferdium · Rambox · Hiri · Wave Music · Soundnode · BeardedSpice · Vox · Swinsian · Fidelio · Plexamp (macOS) · IINA · Infuse · OPlayer · nPlayer · foobar2000 (macOS) · Colibri · Audirvana · Roon · HQPlayer · JRiver Media Center · USB Audio Player · Poweramp · foobar2000 Mobile · Musicolet · BlackPlayer · Shuttle · Othello
 
-**Linux : rien n'est détecté.**
-La détection Linux utilise `playerctl` (MPRIS), à installer si besoin : `sudo apt install playerctl`. Vérifie ensuite dans un terminal, pendant une lecture : `playerctl metadata` doit afficher le titre.
+</details>
 
-**Pas de barre de progression.**
-Elle dépend des informations fournies par le lecteur : disponibles via MPRIS (Linux) et AppleScript (macOS), mais pas pour les titres de fenêtres Windows.
+The registry is one line per app in [`src/main/java/com/nowplayingirl/client/media/MusicApps.java`](src/main/java/com/nowplayingirl/client/media/MusicApps.java): `id | display name | Windows processes | MPRIS players (Linux) | macOS app | window-title hints`.
 
-## Versions de Minecraft supportées
+## Troubleshooting
 
-**1.21.6 → 1.21.11** (mappings Yarn, Java 21) et **26.1, 26.1.1, 26.1.2, 26.2, 26.3** (mappings officiels Mojang, Java 25, projet dédié `mc26/`). Le détail par version (yarn, Fabric API, loader) est dans [`versions.json`](versions.json) et dans le workflow GitHub Actions. Sur 26.x, lance le jeu avec **Java 25** et **Fabric Loader 0.20.1+**.
+**Nothing is displayed.**
+Make sure the widget is enabled (`N`), that the jar matches your Minecraft version exactly, and that Fabric API is installed. On a startup crash, search `logs/latest.log` in your `.minecraft` folder for `Now Playing IRL` lines.
 
-## Compilation
+**macOS: no track detected (Music, Spotify…)**
+macOS requires an *Automation* permission to read what's playing. The permission belongs to the app that **launches** Minecraft, not to the mod itself:
 
-Prérequis : JDK 21 pour les 1.21.x, JDK 25 pour les 26.x.
+1. Launch the game once with a player running: macOS may show a prompt like "*&lt;your launcher&gt; wants to control Music*" — click OK.
+2. If no prompt appears, or the widget stays empty: open **System Settings → Privacy & Security → Automation**, find the app that launches your game (Prism Launcher, the official launcher, Terminal…) and enable the player (Music, Spotify…) inside its details.
+3. Switching launchers means granting the permission again for the new launcher.
+
+The mod logs an explicit warning in `latest.log` when macOS refuses access (error `-1743`). Tip: launching the game from Terminal attributes the permission to Terminal, which is sometimes easier to manage.
+
+**Linux: nothing is detected.**
+Detection uses `playerctl` (MPRIS). Install it if needed (`sudo apt install playerctl`) and verify from a terminal while music plays: `playerctl metadata` should print the current track.
+
+**No progress bar.**
+Progress depends on what the player exposes: available via MPRIS (Linux) and AppleScript (macOS), but not from Windows window titles.
+
+**No album art.**
+Some players and web pages don't expose artwork, and lookup needs network access to the iTunes/Deezer APIs. The widget falls back to a vinyl graphic in that case; playback info still works.
+
+**The cover was left upside-down after turning rotation off (fixed in 3.1.4).**
+Older builds froze the cover at its current angle. The cover now glides back upright along the shortest path over about half a second.
+
+**The paused indicator showed "?" instead of pause bars (fixed in 3.1.4).**
+The ❚❚ glyph is missing from Minecraft's default font; the mod now draws the bars directly.
+
+## Building from source
+
+Prerequisites: **JDK 21** for 1.21.x, **JDK 25** for 26.x.
 
 ```bash
-# 1.21.x — Java 21 (par défaut : Minecraft 1.21.11)
+# 1.21.x — Java 21, root project (defaults to Minecraft 1.21.11)
 ./gradlew build
 ./gradlew build -Pminecraft_version=1.21.9 -Pyarn_mappings=1.21.9+build.1 -Pfabric_version=0.134.1+1.21.9 -Ploader_version=0.18.4
 
-# 26.x — Java 25, projet mc26/ (par défaut : Minecraft 26.3)
+# 26.x — Java 25, mc26/ project (defaults to Minecraft 26.3)
 gradle -p mc26 build
-gradle -p mc26 build -Pminecraft_version=26.1 -Pfabric_version=0.145.1+26.1 -Ploader_version=0.20.1 -Pmod_version=3.1.3
+gradle -p mc26 build -Pminecraft_version=26.1 -Pfabric_version=0.145.1+26.1 -Ploader_version=0.20.1
 ```
 
-Chaque version est compilée par GitHub Actions à chaque push/PR. La release se lance manuellement (*Actions → Build &amp; Release → Run workflow*) : champ `release_mc_versions` vide pour toutes les versions, ou liste séparée par des virgules (ex. `1.21.9,1.21.10,1.21.11`) pour ne publier qu'un correctif ciblé. Pour ajouter une version de Minecraft : une ligne dans `versions.json` + une ligne dans la table `ALL` du job `prepare` de [`.github/workflows/build.yml`](.github/workflows/build.yml).
+All 11 versions are compiled by GitHub Actions on every push and pull request. Releases are published manually (*Actions → Build & Release → Run workflow*): leave `release_mc_versions` empty for all versions, or list specific ones (comma-separated, e.g. `1.21.9,1.21.10,1.21.11`) for a targeted hotfix. The full version matrix — Yarn mappings, Fabric API and loader per Minecraft version — is in [`versions.json`](versions.json); to support a new Minecraft version, add a row there and a matching entry in the `prepare` job of [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
-## Contribuer
+The preview images in `assets/readme/` are generated by [`render_previews.py`](assets/readme/render_previews.py), which ports the HUD layout and theme constants from the Java sources.
 
-Les demandes de fonctionnalités et les rapports de bug se font dans les [Issues](https://github.com/MaxLananas/Now-Playing-IRL/issues) — précise ta version de Minecraft, celle du mod, ton système d'exploitation et, pour macOS, ce que dit `logs/latest.log` au sujet d'Automation.
+## Contributing
 
-## Licence
+Bug reports and feature requests go to [Issues](https://github.com/MaxLananas/Now-Playing-IRL/issues). Please include your Minecraft version, mod version and operating system; for macOS, also paste what `logs/latest.log` says about Automation. Pull requests are welcome — keep changes focused and make sure the build passes for the version matrix you touched.
 
-MIT — voir [`LICENSE`](LICENSE).
+## License
+
+MIT — see [`LICENSE`](LICENSE). Not affiliated with Mojang or Microsoft.

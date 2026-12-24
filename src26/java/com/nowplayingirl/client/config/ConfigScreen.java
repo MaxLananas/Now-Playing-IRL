@@ -27,8 +27,8 @@ public class ConfigScreen extends Screen {
         toggle(cx-bw/2,y,98,"Scrolling Text",config.isScrollingText(),config::setScrollingText);
         btn("Poll: "+config.getPollingIntervalMs()+"ms",cx+2,y,98,b->{ int[] vals={250,500,1000,2000,5000}; int cur=config.getPollingIntervalMs(), nxt=vals[0]; for(int i=0;i<vals.length;i++) if(vals[i]==cur) nxt=vals[(i+1)%vals.length]; config.setPollingIntervalMs(nxt); b.setMessage(Component.literal("Poll: "+nxt+"ms")); });
         y+=spacing+15;
-        btn("\u00a7a\u2714 Done",cx-100,y,95,b->onClose());
-        btn("\u00a7c\u2716 Reset",cx+5,y,95,b->{config.reset(); com.nowplayingirl.client.McCompat.setScreen(minecraft, new ConfigScreen(parent));});
+        btn("\u00a7aDone",cx-100,y,95,b->onClose());
+        btn("\u00a7cReset",cx+5,y,95,b->{config.reset(); com.nowplayingirl.client.McCompat.setScreen(minecraft, new ConfigScreen(parent));});
     }
     private void toggle(int x,int y,int w,String label,boolean initial,Consumer<Boolean> setter){
         final boolean[] state={initial};
@@ -51,7 +51,7 @@ public class ConfigScreen extends Screen {
         int primary=theme.getPrimaryColor()|0xFF000000, bg=theme.getBackgroundColor()|0xFF000000;
         g.fill(px-3,py-3,px+pw+3,py+ph+3,primary); g.fill(px,py,px+pw,py+ph,bg);
         g.centeredText(font,"\u00a7lPreview",px+pw/2,py-14,0xFFFFFF);
-        previewRotation+=config.getRotationSpeed()*0.6f; if(previewRotation>=360) previewRotation-=360;
+        if(config.getRotationSpeed()==0){ float wrapped=previewRotation-360f*Math.round(previewRotation/360f); previewRotation=Math.abs(wrapped)<0.5f?0:previewRotation-wrapped*0.15f; } else previewRotation+=config.getRotationSpeed()*0.6f; if(previewRotation>=360) previewRotation-=360; if(previewRotation<0) previewRotation+=360;
         int dcx=px+45, dcy=py+55, r=35;
         g.pose().pushMatrix(); g.pose().translate(dcx,dcy); g.pose().rotate((float)Math.toRadians(previewRotation));
         circle(g,0,0,r,0xFF111111); ring(g,0,0,r-4,0xFF222222); ring(g,0,0,r-8,0xFF222222); ring(g,0,0,r-12,0xFF222222); ring(g,0,0,r-16,0xFF222222);
