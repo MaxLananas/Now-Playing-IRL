@@ -3,26 +3,63 @@ on:
   push: { branches: [main, master] }
   pull_request: { branches: [main, master] }
   workflow_dispatch:
+    inputs:
+      release_mc_versions:
+        description: "Versions Minecraft à builder/publier, séparées par des virgules (vide = toutes). Ex. : 1.21.9,1.21.10,1.21.11"
+        required: false
+        type: string
+        default: ""
 jobs:
+  # Génère la matrice : toutes les versions par défaut (push/PR), ou uniquement
+  # celles demandées lors d'un lancement manuel (workflow_dispatch) — ce qui
+  # permet de ne publier qu'un correctif ciblé (ex. 3.1.2 : 1.21.9, 1.21.10, 1.21.11).
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        env:
+          RELEASE_MC_VERSIONS: ${{ github.event.inputs.release_mc_versions }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          ALL = [
+              {"mc": "1.21.6",  "yarn": "1.21.6+build.1",  "fabric": "0.128.2+1.21.6",  "loader": "0.18.4", "java": "21", "api": "yarn",   "gradle": "9.2.1", "dir": "."},
+              {"mc": "1.21.7",  "yarn": "1.21.7+build.1",  "fabric": "0.129.0+1.21.7",  "loader": "0.18.4", "java": "21", "api": "yarn",   "gradle": "9.2.1", "dir": "."},
+              {"mc": "1.21.8",  "yarn": "1.21.8+build.1",  "fabric": "0.136.1+1.21.8",  "loader": "0.18.4", "java": "21", "api": "yarn",   "gradle": "9.2.1", "dir": "."},
+              {"mc": "1.21.9",  "yarn": "1.21.9+build.1",  "fabric": "0.134.1+1.21.9",  "loader": "0.18.4", "java": "21", "api": "yarn",   "gradle": "9.2.1", "dir": "."},
+              {"mc": "1.21.10", "yarn": "1.21.10+build.3", "fabric": "0.138.4+1.21.10", "loader": "0.18.4", "java": "21", "api": "yarn",   "gradle": "9.2.1", "dir": "."},
+              {"mc": "1.21.11", "yarn": "1.21.11+build.3", "fabric": "0.140.2+1.21.11", "loader": "0.18.4", "java": "21", "api": "yarn",   "gradle": "9.2.1", "dir": "."},
+              {"mc": "26.1",    "yarn": "",                "fabric": "0.145.1+26.1",    "loader": "0.20.1", "java": "25", "api": "mojang", "gradle": "9.8.2", "dir": "mc26"},
+              {"mc": "26.1.1",  "yarn": "",                "fabric": "0.145.4+26.1.1",  "loader": "0.20.1", "java": "25", "api": "mojang", "gradle": "9.8.2", "dir": "mc26"},
+              {"mc": "26.1.2",  "yarn": "",                "fabric": "0.155.3+26.1.2",  "loader": "0.20.1", "java": "25", "api": "mojang", "gradle": "9.8.2", "dir": "mc26"},
+              {"mc": "26.2",    "yarn": "",                "fabric": "0.161.0+26.2",    "loader": "0.20.1", "java": "25", "api": "mojang", "gradle": "9.8.2", "dir": "mc26"},
+              {"mc": "26.3",    "yarn": "",                "fabric": "0.165.0+26.3",    "loader": "0.20.1", "java": "25", "api": "mojang", "gradle": "9.8.2", "dir": "mc26"},
+          ]
+          raw = os.environ.get("RELEASE_MC_VERSIONS", "").strip()
+          if raw:
+              wanted = [v.strip() for v in raw.split(",") if v.strip()]
+              unknown = [v for v in wanted if v not in {e["mc"] for e in ALL}]
+              if unknown:
+                  sys.exit(f"Version(s) inconnue(s): {', '.join(unknown)} (supportées: {', '.join(e['mc'] for e in ALL)})")
+              entries = [e for e in ALL if e["mc"] in wanted]
+          else:
+              entries = ALL
+          if not entries:
+              sys.exit("Aucune version sélectionnée")
+          print("Versions sélectionnées: " + ", ".join(e["mc"] for e in entries))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("matrix<<__MATRIX_EOF__\n")
+              fh.write(json.dumps({"include": entries}) + "\n")
+              fh.write("__MATRIX_EOF__\n")
+          PY
   build:
+    needs: prepare
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          # Legacy generation: Yarn mappings, Java 21
-          - { mc: "1.21.6",  yarn: "1.21.6+build.1",  fabric: "0.128.2+1.21.6",  loader: "0.18.4", java: "21", api: "yarn", gradle: "9.2.1", dir: "." }
-          - { mc: "1.21.7",  yarn: "1.21.7+build.1",  fabric: "0.129.0+1.21.7",  loader: "0.18.4", java: "21", api: "yarn", gradle: "9.2.1", dir: "." }
-          - { mc: "1.21.8",  yarn: "1.21.8+build.1",  fabric: "0.136.1+1.21.8",  loader: "0.18.4", java: "21", api: "yarn", gradle: "9.2.1", dir: "." }
-          - { mc: "1.21.9",  yarn: "1.21.9+build.1",  fabric: "0.134.1+1.21.9",  loader: "0.18.4", java: "21", api: "yarn", gradle: "9.2.1", dir: "." }
-          - { mc: "1.21.10", yarn: "1.21.10+build.3", fabric: "0.138.4+1.21.10", loader: "0.18.4", java: "21", api: "yarn", gradle: "9.2.1", dir: "." }
-          - { mc: "1.21.11", yarn: "1.21.11+build.3", fabric: "0.140.2+1.21.11", loader: "0.18.4", java: "21", api: "yarn", gradle: "9.2.1", dir: "." }
-          # 26.x generation: official Mojang mappings (no Yarn), Java 25, Loom 1.19, Loader 0.20
-          - { mc: "26.1",   yarn: "", fabric: "0.145.1+26.1",   loader: "0.20.1", java: "25", api: "mojang", gradle: "9.8.2", dir: "mc26" }
-          - { mc: "26.1.1", yarn: "", fabric: "0.145.4+26.1.1", loader: "0.20.1", java: "25", api: "mojang", gradle: "9.8.2", dir: "mc26" }
-          - { mc: "26.1.2", yarn: "", fabric: "0.155.3+26.1.2", loader: "0.20.1", java: "25", api: "mojang", gradle: "9.8.2", dir: "mc26" }
-          - { mc: "26.2",   yarn: "", fabric: "0.161.0+26.2",   loader: "0.20.1", java: "25", api: "mojang", gradle: "9.8.2", dir: "mc26" }
-          - { mc: "26.3",   yarn: "", fabric: "0.165.0+26.3",   loader: "0.20.1", java: "25", api: "mojang", gradle: "9.8.2", dir: "mc26" }
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -45,9 +82,12 @@ jobs:
           ls -l out
       - uses: actions/upload-artifact@v4
         with: { name: "now-playing-irl-mc${{ matrix.mc }}", path: "out/*.jar", if-no-files-found: error }
+  # La release est lancée manuellement (workflow_dispatch) afin de pouvoir ne
+  # publier que les versions concernées par un correctif, via le champ
+  # « release_mc_versions » (vide = toutes les versions).
   release:
     needs: build
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-24.04
     permissions: { contents: write }
     steps:
@@ -60,13 +100,15 @@ jobs:
         run: |
           V=$(grep '^mod_version' gradle.properties | cut -d= -f2 | tr -d ' \r')
           echo "tag=v$V" >> $GITHUB_OUTPUT; echo "version=$V" >> $GITHUB_OUTPUT
+          SEL="${{ github.event.inputs.release_mc_versions }}"
+          if [ -n "$SEL" ]; then echo "name=Now Playing IRL $V — MC $SEL" >> $GITHUB_OUTPUT; else echo "name=Now Playing IRL $V — MC 1.21.6 → 26.3" >> $GITHUB_OUTPUT; fi
           if git ls-remote --tags origin | grep -q "refs/tags/v$V$"; then echo "exists=true" >> $GITHUB_OUTPUT; else echo "exists=false" >> $GITHUB_OUTPUT; fi
-      - name: Create GitHub Release (all Minecraft versions)
+      - name: Create GitHub Release (selected Minecraft versions only)
         if: steps.v.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.v.outputs.tag }}
-          name: "Now Playing IRL ${{ steps.v.outputs.version }} — MC 1.21.6 → 26.3"
+          name: ${{ steps.v.outputs.name }}
           body_path: RELEASE_NOTES.md
           files: "release-jars/*.jar"
           draft: false
