@@ -115,7 +115,7 @@ jobs:
                   out = {}
                   for i in ifaces:
                       for k, v in PROPS.get(i, {}).items():
-                          out[k] = dbus.Variant(v())
+                          out[k] = v()
                   return dbus.Dictionary(out, signature="sv")
 
               @dbus.service.method("org.freedesktop.DBus.Properties", in_signature="ssv", out_signature="")
