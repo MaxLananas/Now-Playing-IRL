@@ -1,14 +1,7 @@
 == markers ==
 client.exit: 1
 == fake mpris log ==
-Traceback (most recent call last):
-  File "/tmp/fake_mpris.py", line 33, in <module>
-    class Player(dbus.service.Object):
-  File "/tmp/fake_mpris.py", line 71, in Player
-    @dbus.service.property("org.mpris.MediaPlayer2", "CanQuit")
-     ^^^^^^^^^^^^^^^^^^^^^
-AttributeError: module 'dbus.service' has no attribute 'property'
-No players found
+fakeplayer
 
 == client log (tail 500) ==
 
@@ -25,24 +18,49 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 
 > Configure project :
 Fabric Loom: 1.14.10
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798130406862.json
+Failed to parse fabric.mod.json: /home/runner/work/Now-Playing-IRL/Now-Playing-IRL/src/main/resources/fabric.mod.json
+
+> Task :compileJava
+Note: /home/runner/work/Now-Playing-IRL/Now-Playing-IRL/srcLegacy/java/com/nowplayingirl/client/NowPlayingClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+
+> Task :compileGametestJava FAILED
+/home/runner/work/Now-Playing-IRL/Now-Playing-IRL/src/gametest/java/com/nowplayingirl/gametest/ShotsTest.java:22: error: cannot find symbol
+                singleplayer.getConnection().waitForChunksRender();
+                            ^
+  symbol:   method getConnection()
+  location: variable singleplayer of type TestSingleplayerContext
+/home/runner/work/Now-Playing-IRL/Now-Playing-IRL/src/gametest/java/com/nowplayingirl/gametest/ShotsTest.java:33: error: method computeOnClient in interface ClientGameTestContext cannot be applied to given types;
+                context.<Void>computeOnClient(client -> {
+                       ^
+  reason: wrong number of type arguments; required 2
+2 errors
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798130519572.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/Now-Playing-IRL/Now-Playing-IRL/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
-* Where:
-Build file '/home/runner/work/Now-Playing-IRL/Now-Playing-IRL/build.gradle' line: 49
-
 * What went wrong:
-A problem occurred evaluating root project 'now-playing-irl'.
-> Could not get unknown property 'systemProperties' for object of type net.fabricmc.loom.configuration.ide.RunConfigSettings.
+Execution failed for task ':compileGametestJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/runner/work/Now-Playing-IRL/Now-Playing-IRL/src/gametest/java/com/nowplayingirl/gametest/ShotsTest.java:22: error: cannot find symbol
+                  singleplayer.getConnection().waitForChunksRender();
+                              ^
+    symbol:   method getConnection()
+    location: variable singleplayer of type TestSingleplayerContext
+  /home/runner/work/Now-Playing-IRL/Now-Playing-IRL/src/gametest/java/com/nowplayingirl/gametest/ShotsTest.java:33: error: method computeOnClient in interface ClientGameTestContext cannot be applied to given types;
+                  context.<Void>computeOnClient(client -> {
+                         ^
+    reason: wrong number of type arguments; required 2
+  2 errors
 
 * Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
+> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -50,6 +68,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 9s
+BUILD FAILED in 46s
+3 actionable tasks: 3 executed
 
 == png search ==
