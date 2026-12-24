@@ -1,0 +1,13 @@
+== markers ==
+client.exit: 126
+== fake mpris log ==
+Traceback (most recent call last):
+  File "/tmp/fake_mpris.py", line 3, in <module>
+    from dbus.mainloop.glib import MainLoop
+ImportError: cannot import name 'MainLoop' from 'dbus.mainloop.glib' (/usr/lib/python3/dist-packages/dbus/mainloop/glib.py)
+Could not execute command: Command not recognized: list
+
+== client log (tail 500) ==
+/usr/bin/xvfb-run: 184: ./gradlew: Permission denied
+
+== png search ==
