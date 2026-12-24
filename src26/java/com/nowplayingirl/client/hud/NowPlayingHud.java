@@ -52,7 +52,10 @@ public class NowPlayingHud {
             int dot=(int)(4*animator.getPulseScale()), dx=WIDGET_WIDTH-PADDING-5, dy=h-PADDING-4;
             ctx.fill(dx-dot/2,dy-dot/2,dx+dot/2,dy+dot/2,applyOpacity(currentMedia.isPlaying()?theme.getPrimaryColor():0xFF888888,o));
         }
-        if(!currentMedia.isPlaying()) ctx.text(tr,"\u275A\u275A",WIDGET_WIDTH-PADDING-14,cy+3,applyOpacity(theme.getTextColor(),o));
+        if(!currentMedia.isPlaying()){ // ❚❚ (U+275A) is missing from the default font (renders as "?"): draw the bars
+            int pc=applyOpacity(theme.getTextColor(),o), px=WIDGET_WIDTH-PADDING-13;
+            ctx.fill(px,cy+3,px+2,cy+11,pc); ctx.fill(px+4,cy+3,px+6,cy+11,pc);
+        }
     }
     private void drawAlbumArt(GuiGraphicsExtractor ctx,int x,int y,int size,float o){
         Identifier tex=currentMedia!=null?currentMedia.getAlbumArtTexture():null;
@@ -68,7 +71,10 @@ public class NowPlayingHud {
     private void drawSilence(GuiGraphicsExtractor ctx,Minecraft mc,Theme theme,float o){
         Font tr=mc.font; String s="Silence..."; int tw=tr.width(s); int tx=(WIDGET_WIDTH-tw)/2, ty=height()/2-4;
         ctx.text(tr,s,tx,ty,applyOpacity(theme.getTextColor(),o*.7f));
-        ctx.text(tr,"\u266A",tx+tw+8,(int)(ty+animator.getSleepingNoteY()),applyOpacity(theme.getPrimaryColor(),o*.6f));
+        { // ♪ (U+266A) may be missing from the default font too: draw a tiny note (head + stem + flag)
+            int nc=applyOpacity(theme.getPrimaryColor(),o*.6f), nx=tx+tw+8, ny=(int)(ty+animator.getSleepingNoteY());
+            ctx.fill(nx,ny+6,nx+5,ny+9,nc); ctx.fill(nx+4,ny,nx+5,ny+7,nc); ctx.fill(nx+5,ny,nx+8,ny+2,nc); ctx.fill(nx+5,ny+2,nx+7,ny+4,nc);
+        }
         float ph=animator.getSleepingNotePhase(); int zc=applyOpacity(theme.getSecondaryColor(),o*(float)Math.abs(Math.sin(ph*.5f))*.6f);
         for(int i=0;i<3;i++){ float zo=(ph+i*.7f)%3f; ctx.text(tr,i==2?"Z":"z",tx+tw+22+i*6,(int)(ty-5-zo*4),zc); }
     }

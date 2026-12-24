@@ -132,12 +132,12 @@ public class ConfigScreen extends Screen {
 
         // Done & Reset
         addDrawableChild(ButtonWidget.builder(
-            Text.literal("§a✔ Done"),
+            Text.literal("§aDone"),
             button -> close()
         ).dimensions(centerX - 100, y, 95, buttonHeight).build());
 
         addDrawableChild(ButtonWidget.builder(
-            Text.literal("§c✖ Reset"),
+            Text.literal("§cReset"),
             button -> {
                 config.reset();
                 client.setScreen(new ConfigScreen(parent));
@@ -187,7 +187,7 @@ public class ConfigScreen extends Screen {
         int titleColor = theme.getPrimaryColor() | 0xFF000000;
 
         // Title
-        context.drawCenteredTextWithShadow(textRenderer, "§l♪ Now Playing IRL ♪", width / 2, 12, titleColor);
+        context.drawCenteredTextWithShadow(textRenderer, "§lNow Playing IRL", width / 2, 12, titleColor);
         context.drawCenteredTextWithShadow(textRenderer, "§7Configuration", width / 2, 24, 0xAAAAAA);
 
         // Preview Box - PLUS GRAND ET PLUS CLAIR
@@ -228,8 +228,12 @@ public class ConfigScreen extends Screen {
         int discRadius = 35;
 
         // Update rotation
-        previewRotation += config.getRotationSpeed() * 0.6f;
+        if (config.getRotationSpeed() == 0) { // glide back upright (shortest path) instead of snapping/freezing
+            float wrapped = previewRotation - 360f * Math.round(previewRotation / 360f);
+            previewRotation = Math.abs(wrapped) < 0.5f ? 0 : previewRotation - wrapped * 0.15f;
+        } else previewRotation += config.getRotationSpeed() * 0.6f;
         if (previewRotation >= 360) previewRotation -= 360;
+        if (previewRotation < 0) previewRotation += 360;
 
         // Dessiner le disque avec rotation
         context.getMatrices().pushMatrix();
