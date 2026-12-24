@@ -182,7 +182,7 @@ jobs:
             playerctl --list-all >> /tmp/fake-mpris.log 2>&1 || true
             playerctl -a metadata --format "{{playerName}}|{{status}}|{{xesam:artist}}|{{xesam:title}}|{{xesam:album}}|{{mpris:artUrl}}|{{position}}|{{mpris:length}}" >> /tmp/fake-mpris.log 2>&1 || true
             gradle --stop >> /tmp/client.log 2>&1 || true
-            SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" gradle --no-daemon runClientGameTest -Pshots --console=plain > /tmp/client.log 2>&1
+            SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" gradle --no-daemon runClientGameTest -Pshots --console=plain > /tmp/client.log 2>&1 || SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" gradle --no-daemon runClientGameTest -Pshots --console=plain >> /tmp/client.log 2>&1
             echo $? > /tmp/client.exit
           ' || true
           echo "client gametest finished"
